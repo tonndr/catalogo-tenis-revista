@@ -14,17 +14,12 @@
       --ink: #18181B;
       --muted: #6B7280;
       --border: #E5E2DC;
-      --accent: #1F2937;
       --accent-gold: #9A7B4F;
       --whatsapp: #16A34A;
       --whatsapp-hover: #15803D;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background-color: var(--bg-paper);
@@ -34,7 +29,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Editorial Masthead */
     header.masthead {
       border-bottom: 1px solid var(--border);
       padding: 2.5rem 1.5rem 2rem;
@@ -57,7 +51,6 @@
       font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.05;
-      color: var(--ink);
     }
 
     p.magazine-subtitle {
@@ -68,7 +61,6 @@
       letter-spacing: 0.03em;
     }
 
-    /* Filter Bar */
     .controls-wrapper {
       max-width: 1280px;
       margin: 0 auto;
@@ -85,11 +77,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .gender-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
+    .gender-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 
     .gender-btn {
       background: transparent;
@@ -104,22 +92,10 @@
       transition: all 0.2s ease;
     }
 
-    .gender-btn:hover {
-      border-color: var(--ink);
-    }
+    .gender-btn:hover { border-color: var(--ink); }
+    .gender-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
 
-    .gender-btn.active {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
-
-    .search-box {
-      position: relative;
-      min-width: 240px;
-      flex: 1;
-      max-width: 320px;
-    }
+    .search-box { position: relative; min-width: 240px; flex: 1; max-width: 320px; }
 
     .search-box input {
       width: 100%;
@@ -132,15 +108,9 @@
       outline: none;
     }
 
-    .search-box input:focus {
-      border-color: var(--ink);
-    }
+    .search-box input:focus { border-color: var(--ink); }
 
-    /* Size Grid (24 to 47) */
-    .size-section {
-      padding: 1.15rem 0;
-      border-bottom: 1px solid var(--border);
-    }
+    .size-section { padding: 1.15rem 0; border-bottom: 1px solid var(--border); }
 
     .size-header {
       display: flex;
@@ -167,9 +137,7 @@
       display: none;
     }
 
-    .clear-filters.visible {
-      display: inline-block;
-    }
+    .clear-filters.visible { display: inline-block; }
 
     .size-grid {
       display: grid;
@@ -188,24 +156,10 @@
       transition: all 0.15s ease;
     }
 
-    .size-pill:hover:not(:disabled) {
-      border-color: var(--ink);
-      transform: translateY(-1px);
-    }
+    .size-pill:hover { border-color: var(--ink); transform: translateY(-1px); }
+    .size-pill.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); font-weight: 600; }
+    .size-pill.unavailable { opacity: 0.35; background: #F3F2EE; }
 
-    .size-pill.active {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-      font-weight: 600;
-    }
-
-    .size-pill.unavailable {
-      opacity: 0.35;
-      background: #F3F2EE;
-    }
-
-    /* Status & Counter */
     .status-bar {
       max-width: 1280px;
       margin: 0 auto;
@@ -217,7 +171,6 @@
       color: var(--muted);
     }
 
-    /* Lookbook Grid */
     main.catalog-grid {
       max-width: 1280px;
       margin: 0 auto;
@@ -237,10 +190,7 @@
       position: relative;
     }
 
-    .sneaker-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.06);
-    }
+    .sneaker-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.06); }
 
     .card-badge {
       position: absolute;
@@ -256,52 +206,14 @@
       padding: 0.25rem 0.55rem;
     }
 
-    .card-image-wrap {
-      aspect-ratio: 4 / 5;
-      background: #F4F2ED;
-      overflow: hidden;
-      position: relative;
-    }
+    .card-image-wrap { aspect-ratio: 4 / 5; background: #F4F2ED; overflow: hidden; }
+    .card-image-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .sneaker-card:hover .card-image-wrap img { transform: scale(1.04); }
 
-    .card-image-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-
-    .sneaker-card:hover .card-image-wrap img {
-      transform: scale(1.04);
-    }
-
-    .card-body {
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      justify-content: space-between;
-    }
-
-    .card-meta-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.45rem;
-    }
-
-    .card-code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      color: var(--accent-gold);
-      font-weight: 500;
-    }
-
-    .card-gender {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-    }
+    .card-body { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .card-meta-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; }
+    .card-code { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--accent-gold); font-weight: 500; }
+    .card-gender { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
 
     .card-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -309,33 +221,20 @@
       font-weight: 600;
       line-height: 1.18;
       margin-bottom: 0.9rem;
-      color: var(--ink);
     }
 
-    .card-sizes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem;
-      padding-top: 0.8rem;
-      border-top: 1px solid var(--border);
-    }
+    .card-sizes { display: flex; flex-wrap: wrap; gap: 0.3rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
 
     .mini-size {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
       padding: 0.18rem 0.42rem;
       border: 1px solid var(--border);
-      color: var(--ink);
       background: var(--bg-paper);
     }
 
-    .mini-size.highlighted {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
+    .mini-size.highlighted { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
 
-    /* Editorial Detail Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -348,9 +247,7 @@
       z-index: 50;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-sheet {
       background: var(--bg-paper);
@@ -364,11 +261,7 @@
       position: relative;
     }
 
-    @media (max-width: 768px) {
-      .modal-sheet {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 768px) { .modal-sheet { grid-template-columns: 1fr; } }
 
     .modal-close {
       position: absolute;
@@ -383,24 +276,9 @@
       z-index: 10;
     }
 
-    .modal-img-box {
-      background: #EFECE6;
-      min-height: 340px;
-    }
-
-    .modal-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .modal-content {
-      padding: 2.25rem 2rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
+    .modal-img-box { background: #EFECE6; min-height: 340px; }
+    .modal-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .modal-content { padding: 2.25rem 2rem; display: flex; flex-direction: column; justify-content: space-between; }
 
     .modal-kicker {
       font-family: 'JetBrains Mono', monospace;
@@ -428,20 +306,8 @@
       margin-bottom: 1.5rem;
     }
 
-    .modal-size-title {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-weight: 600;
-      margin-bottom: 0.65rem;
-    }
-
-    .modal-sizes-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-bottom: 1.75rem;
-    }
+    .modal-size-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 0.65rem; }
+    .modal-sizes-grid { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.75rem; }
 
     .select-size-btn {
       min-width: 44px;
@@ -454,21 +320,13 @@
       transition: all 0.15s ease;
     }
 
-    .select-size-btn:hover {
-      border-color: var(--ink);
-    }
-
-    .select-size-btn.chosen {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
+    .select-size-btn:hover { border-color: var(--ink); }
+    .select-size-btn.chosen { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
 
     .whatsapp-cta {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.6rem;
       width: 100%;
       padding: 0.95rem 1.25rem;
       background: var(--whatsapp);
@@ -477,36 +335,10 @@
       font-weight: 600;
       font-size: 0.9rem;
       letter-spacing: 0.03em;
-      border: none;
-      cursor: pointer;
       transition: background 0.2s ease;
     }
 
-    .whatsapp-cta:hover {
-      background: var(--whatsapp-hover);
-    }
-
-    /* Setup Banner & Loading */
-    .setup-notice {
-      max-width: 720px;
-      margin: 2.5rem auto;
-      padding: 2rem;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-
-    .setup-notice h2 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.8rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .setup-notice p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 0.75rem;
-    }
+    .whatsapp-cta:hover { background: var(--whatsapp-hover); }
 
     .loading-state, .empty-state {
       grid-column: 1 / -1;
@@ -567,7 +399,6 @@
     <div class="loading-state">Carregando coleção da planilha...</div>
   </main>
 
-  <!-- Modal Editorial -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal-sheet">
       <button class="modal-close" id="closeModalBtn" aria-label="Fechar">&times;</button>
@@ -596,21 +427,12 @@
   </footer>
 
   <script>
-    // =========================================================================
-    // CONFIGURAÇÃO DA SUA PLANILHA GOOGLE SHEETS (PUBLICADA NA WEB EM CSV)
-    // =========================================================================
-    // 1. Abra a planilha "Catálogo de Tênis - Base de Dados"
-    // 2. Vá em Arquivo > Compartilhar > Publicar na web
-    // 3. Publique a aba "Produtos" como CSV e cole o link abaixo:
     const CSV_PRODUTOS_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkAJdbD_QBgchU1V-WsPFRQV2YMOL2MC3vCgk3XgUuX9H8b03bFxPFXLgEjrhp3MPTabDAy65GBDf/pub?gid=0&single=true&output=csv";
-
-    // 4. Publique a aba "Configuracoes" como CSV e cole o link abaixo:
     const CSV_CONFIG_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkAJdbD_QBgchU1V-WsPFRQV2YMOL2MC3vCgk3XgUuX9H8b03bFxPFXLgEjrhp3MPTabDAy65GBDf/pub?gid=294658947&single=true&output=csv";
-    // =========================================================================
 
     const ALL_SIZES = Array.from({ length: 47 - 24 + 1 }, (_, i) => String(24 + i));
 
-    let state = {
+    const state = {
       products: [],
       whatsapp: "5585999999999",
       selectedGender: "TODOS",
@@ -620,21 +442,16 @@
       chosenModalSize: null
     };
 
-    // Converte links de compartilhamento do Google Drive em URL direta de exibição
     function formatDriveImageUrl(url) {
       if (!url) return "https://placehold.co/600x750/F4F2ED/6B7280?text=Sem+Foto";
       const clean = url.trim();
-
-      // Padrão /file/d/ID/view ou /d/ID
       const fileIdMatch = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (fileIdMatch && fileIdMatch[1]) {
-        // Endpoint thumbnail de alta resolução do Google Drive (evita bloqueios de hotlink)
         return `https://drive.google.com/thumbnail?id=${fileIdMatch[1]}&sz=w1000`;
       }
       return clean;
     }
 
-    // Parser CSV robusto (suporta campos entre aspas com vírgulas)
     function parseCSV(text) {
       const rows = [];
       let currentRow = [];
@@ -653,12 +470,8 @@
         } else if (char === ',' && !insideQuotes) {
           currentRow.push(currentVal.trim());
           currentVal = "";
-        } else if ((char === '
-' || (char === '
-' && nextChar === '
-')) && !insideQuotes) {
-          if (char === '
-') i++;
+        } else if ((char === '\n' || (char === '\r' && nextChar === '\n')) && !insideQuotes) {
+          if (char === '\r') i++;
           currentRow.push(currentVal.trim());
           if (currentRow.some(cell => cell !== "")) rows.push(currentRow);
           currentRow = [];
@@ -673,7 +486,7 @@
       }
 
       if (rows.length < 2) return [];
-      const headers = rows[0].map(h => h.replace(/^﻿/, "").trim());
+      const headers = rows[0].map(h => h.replace(/^\uFEFF/, "").trim());
       return rows.slice(1).map(row => {
         const obj = {};
         headers.forEach((h, idx) => {
@@ -687,7 +500,7 @@
       return (str || "")
         .toString()
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim();
     }
@@ -695,30 +508,18 @@
     async function loadCatalogData() {
       const grid = document.getElementById("catalogGrid");
 
-      if (CSV_PRODUTOS_URL.startsWith("COLE_AQUI")) {
-        grid.innerHTML = `
-          <div class="setup-notice" style="grid-column: 1 / -1;">
-            <h2>Falta apenas conectar o link CSV da sua planilha</h2>
-            <p>1. Abra a planilha <strong>Catálogo de Tênis - Base de Dados</strong> no Google Sheets.</p>
-            <p>2. Clique em <strong>Arquivo &gt; Compartilhar &gt; Publicar na web</strong>, escolha a aba <strong>Produtos</strong> no formato <strong>Valores separados por vírgula (.csv)</strong> e copie o link.</p>
-            <p>3. Abra este arquivo <code>index.html</code> em um editor de texto e substitua <code>COLE_AQUI_O_LINK_CSV_DA_ABA_PRODUTOS</code> (e opcionalmente o link da aba <code>Configuracoes</code>).</p>
-          </div>
-        `;
-        document.getElementById("resultsCount").textContent = "Aguardando configuração do link CSV";
-        return;
-      }
-
       try {
-        const cacheBuster = `&_t=${Date.now()}`;
-        const prodUrl = CSV_PRODUTOS_URL.includes("?") ? CSV_PRODUTOS_URL + cacheBuster : CSV_PRODUTOS_URL + "?t=" + Date.now();
+        const timestamp = Date.now();
+        const prodUrl = `${CSV_PRODUTOS_URL}&_t=${timestamp}`;
+        const cfgUrl = `${CSV_CONFIG_URL}&_t=${timestamp}`;
 
-        const requests = [fetch(prodUrl).then(r => r.text())];
-        if (!CSV_CONFIG_URL.startsWith("COLE_AQUI")) {
-          const cfgUrl = CSV_CONFIG_URL.includes("?") ? CSV_CONFIG_URL + cacheBuster : CSV_CONFIG_URL + "?t=" + Date.now();
-          requests.push(fetch(cfgUrl).then(r => r.text()).catch(() => ""));
-        }
-
-        const [prodCsv, cfgCsv] = await Promise.all(requests);
+        const [prodCsv, cfgCsv] = await Promise.all([
+          fetch(prodUrl).then(r => {
+            if (!r.ok) throw new Error(`Erro HTTP Produtos: ${r.status}`);
+            return r.text();
+          }),
+          fetch(cfgUrl).then(r => (r.ok ? r.text() : "")).catch(() => "")
+        ]);
 
         if (cfgCsv) {
           const configs = parseCSV(cfgCsv);
@@ -753,7 +554,6 @@
               featured: normalizeText(p.Destaque) === "sim"
             };
           })
-          // Destaques aparecem primeiro
           .sort((a, b) => Number(b.featured) - Number(a.featured));
 
         renderSizeGrid();
@@ -761,6 +561,7 @@
       } catch (err) {
         console.error(err);
         grid.innerHTML = `<div class="empty-state">Não foi possível carregar os dados da planilha. Verifique se ela foi publicada na web como CSV.</div>`;
+        document.getElementById("resultsCount").textContent = "Erro ao carregar planilha";
       }
     }
 
@@ -807,7 +608,6 @@
         return matchGender && matchSize && matchSearch;
       });
 
-      // Atualiza barra de status e botão limpar
       const hasAnyFilter = state.selectedGender !== "TODOS" || state.selectedSize !== null || query !== "";
       document.getElementById("clearFiltersBtn").classList.toggle("visible", hasAnyFilter);
       document.getElementById("resultsCount").textContent = `${filtered.length} ${filtered.length === 1 ? 'modelo encontrado' : 'modelos encontrados'}`;
@@ -893,7 +693,6 @@
       document.getElementById("modalWhatsappBtn").href = url;
     }
 
-    // Eventos de filtro
     document.getElementById("genderTabs").addEventListener("click", e => {
       const btn = e.target.closest(".gender-btn");
       if (!btn) return;
