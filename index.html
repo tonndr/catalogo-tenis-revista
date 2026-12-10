@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Editorial de Tênis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --ink: #18181B;
+      --muted: #6B7280;
+      --border: #E5E2DC;
+      --accent: #1F2937;
+      --accent-gold: #9A7B4F;
+      --whatsapp: #16A34A;
+      --whatsapp-hover: #15803D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Editorial Masthead */
+    header.masthead {
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+      background: linear-gradient(to bottom, #FFFFFF, var(--bg-paper));
+    }
+
+    .issue-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 0.65rem;
+    }
+
+    h1.magazine-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    p.magazine-subtitle {
+      margin-top: 0.6rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 300;
+      letter-spacing: 0.03em;
+    }
+
+    /* Filter Bar */
+    .controls-wrapper {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 0.5rem;
+    }
+
+    .filter-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gender-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .gender-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 0.5rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .gender-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .gender-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 240px;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.55rem 0.9rem;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--ink);
+    }
+
+    /* Size Grid (24 to 47) */
+    .size-section {
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .size-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.7rem;
+    }
+
+    .size-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .clear-filters {
+      background: none;
+      border: none;
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      text-decoration: underline;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-filters.visible {
+      display: inline-block;
+    }
+
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 0.35rem;
+    }
+
+    .size-pill {
+      height: 36px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .size-pill:hover:not(:disabled) {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .size-pill.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+
+    .size-pill.unavailable {
+      opacity: 0.35;
+      background: #F3F2EE;
+    }
+
+    /* Status & Counter */
+    .status-bar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Lookbook Grid */
+    main.catalog-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.5rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 2rem;
+    }
+
+    .sneaker-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+    }
+
+    .sneaker-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      z-index: 2;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.55rem;
+    }
+
+    .card-image-wrap {
+      aspect-ratio: 4 / 5;
+      background: #F4F2ED;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .sneaker-card:hover .card-image-wrap img {
+      transform: scale(1.04);
+    }
+
+    .card-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .card-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--accent-gold);
+      font-weight: 500;
+    }
+
+    .card-gender {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.18;
+      margin-bottom: 0.9rem;
+      color: var(--ink);
+    }
+
+    .card-sizes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-size {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.18rem 0.42rem;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      background: var(--bg-paper);
+    }
+
+    .mini-size.highlighted {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Editorial Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 20, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-paper);
+      max-width: 900px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    @media (max-width: 768px) {
+      .modal-sheet {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .modal-img-box {
+      background: #EFECE6;
+      min-height: 340px;
+    }
+
+    .modal-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-content {
+      padding: 2.25rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .modal-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-gender-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-size-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+
+    .modal-sizes-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .select-size-btn {
+      min-width: 44px;
+      height: 40px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .select-size-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .select-size-btn.chosen {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .whatsapp-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.95rem 1.25rem;
+      background: var(--whatsapp);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .whatsapp-cta:hover {
+      background: var(--whatsapp-hover);
+    }
+
+    /* Setup Banner & Loading */
+    .setup-notice {
+      max-width: 720px;
+      margin: 2.5rem auto;
+      padding: 2rem;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .setup-notice h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .setup-notice p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .loading-state, .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--muted);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="issue-meta">LOOKBOOK DIGITAL • GRADE 24 AO 47</div>
+    <h1 class="magazine-title" id="siteTitle">EDIÇÃO DE VITRINE</h1>
+    <p class="magazine-subtitle" id="siteSubtitle">Curadoria Exclusiva • Disponibilidade em Tempo Real</p>
+  </header>
+
+  <section class="controls-wrapper">
+    <div class="filter-top-row">
+      <div class="gender-tabs" id="genderTabs">
+        <button class="gender-btn active" data-gender="TODOS">Todos</button>
+        <button class="gender-btn" data-gender="Masculino">Masculino</button>
+        <button class="gender-btn" data-gender="Feminino">Feminino</button>
+        <button class="gender-btn" data-gender="Unissex">Unissex</button>
+        <button class="gender-btn" data-gender="Infantil">Infantil</button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar código ou modelo..." />
+      </div>
+    </div>
+
+    <div class="size-section">
+      <div class="size-header">
+        <span class="size-label">Filtrar por Numeração (24 ao 47)</span>
+        <button class="clear-filters" id="clearFiltersBtn">Limpar filtros</button>
+      </div>
+      <div class="size-grid" id="sizeGrid"></div>
+    </div>
+  </section>
+
+  <div class="status-bar">
+    <span id="resultsCount">Carregando catálogo...</span>
+    <span id="activeFilterLabel">Exibindo todos os modelos</span>
+  </div>
+
+  <main class="catalog-grid" id="catalogGrid">
+    <div class="loading-state">Carregando coleção da planilha...</div>
+  </main>
+
+  <!-- Modal Editorial -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-sheet">
+      <button class="modal-close" id="closeModalBtn" aria-label="Fechar">&times;</button>
+      <div class="modal-img-box">
+        <img id="modalImg" src="" alt="" />
+      </div>
+      <div class="modal-content">
+        <div>
+          <div class="modal-kicker" id="modalCode">CÓD: ---</div>
+          <h2 class="modal-title" id="modalTitle">Nome do Modelo</h2>
+          <span class="modal-gender-tag" id="modalGender">Unissex</span>
+
+          <div class="modal-size-title">Selecione a numeração desejada:</div>
+          <div class="modal-sizes-grid" id="modalSizes"></div>
+        </div>
+
+        <a id="modalWhatsappBtn" class="whatsapp-cta" href="#" target="_blank" rel="noopener noreferrer">
+          Consultar Disponibilidade no WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Catálogo atualizado automaticamente via Google Sheets &amp; Google Drive
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DA SUA PLANILHA GOOGLE SHEETS (PUBLICADA NA WEB EM CSV)
+    // =========================================================================
+    // 1. Abra a planilha "Catálogo de Tênis - Base de Dados"
+    // 2. Vá em Arquivo > Compartilhar > Publicar na web
+    // 3. Publique a aba "Produtos" como CSV e cole o link abaixo:
+    const CSV_PRODUTOS_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkAJdbD_QBgchU1V-WsPFRQV2YMOL2MC3vCgk3XgUuX9H8b03bFxPFXLgEjrhp3MPTabDAy65GBDf/pub?gid=0&single=true&output=csv";
+
+    // 4. Publique a aba "Configuracoes" como CSV e cole o link abaixo:
+    const CSV_CONFIG_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkAJdbD_QBgchU1V-WsPFRQV2YMOL2MC3vCgk3XgUuX9H8b03bFxPFXLgEjrhp3MPTabDAy65GBDf/pub?gid=294658947&single=true&output=csv";
+    // =========================================================================
+
+    const ALL_SIZES = Array.from({ length: 47 - 24 + 1 }, (_, i) => String(24 + i));
+
+    let state = {
+      products: [],
+      whatsapp: "5585999999999",
+      selectedGender: "TODOS",
+      selectedSize: null,
+      searchQuery: "",
+      activeProduct: null,
+      chosenModalSize: null
+    };
+
+    // Converte links de compartilhamento do Google Drive em URL direta de exibição
+    function formatDriveImageUrl(url) {
+      if (!url) return "https://placehold.co/600x750/F4F2ED/6B7280?text=Sem+Foto";
+      const clean = url.trim();
+
+      // Padrão /file/d/ID/view ou /d/ID
+      const fileIdMatch = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (fileIdMatch && fileIdMatch[1]) {
+        // Endpoint thumbnail de alta resolução do Google Drive (evita bloqueios de hotlink)
+        return `https://drive.google.com/thumbnail?id=${fileIdMatch[1]}&sz=w1000`;
+      }
+      return clean;
+    }
+
+    // Parser CSV robusto (suporta campos entre aspas com vírgulas)
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = "";
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (char === '"' && insideQuotes && nextChar === '"') {
+          currentVal += '"';
+          i++;
+        } else if (char === '"') {
+          insideQuotes = !insideQuotes;
+        } else if (char === ',' && !insideQuotes) {
+          currentRow.push(currentVal.trim());
+          currentVal = "";
+        } else if ((char === '
+' || (char === '
+' && nextChar === '
+')) && !insideQuotes) {
+          if (char === '
+') i++;
+          currentRow.push(currentVal.trim());
+          if (currentRow.some(cell => cell !== "")) rows.push(currentRow);
+          currentRow = [];
+          currentVal = "";
+        } else {
+          currentVal += char;
+        }
+      }
+      if (currentVal.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        if (currentRow.some(cell => cell !== "")) rows.push(currentRow);
+      }
+
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.replace(/^﻿/, "").trim());
+      return rows.slice(1).map(row => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = row[idx] !== undefined ? row[idx] : "";
+        });
+        return obj;
+      });
+    }
+
+    function normalizeText(str) {
+      return (str || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    async function loadCatalogData() {
+      const grid = document.getElementById("catalogGrid");
+
+      if (CSV_PRODUTOS_URL.startsWith("COLE_AQUI")) {
+        grid.innerHTML = `
+          <div class="setup-notice" style="grid-column: 1 / -1;">
+            <h2>Falta apenas conectar o link CSV da sua planilha</h2>
+            <p>1. Abra a planilha <strong>Catálogo de Tênis - Base de Dados</strong> no Google Sheets.</p>
+            <p>2. Clique em <strong>Arquivo &gt; Compartilhar &gt; Publicar na web</strong>, escolha a aba <strong>Produtos</strong> no formato <strong>Valores separados por vírgula (.csv)</strong> e copie o link.</p>
+            <p>3. Abra este arquivo <code>index.html</code> em um editor de texto e substitua <code>COLE_AQUI_O_LINK_CSV_DA_ABA_PRODUTOS</code> (e opcionalmente o link da aba <code>Configuracoes</code>).</p>
+          </div>
+        `;
+        document.getElementById("resultsCount").textContent = "Aguardando configuração do link CSV";
+        return;
+      }
+
+      try {
+        const cacheBuster = `&_t=${Date.now()}`;
+        const prodUrl = CSV_PRODUTOS_URL.includes("?") ? CSV_PRODUTOS_URL + cacheBuster : CSV_PRODUTOS_URL + "?t=" + Date.now();
+
+        const requests = [fetch(prodUrl).then(r => r.text())];
+        if (!CSV_CONFIG_URL.startsWith("COLE_AQUI")) {
+          const cfgUrl = CSV_CONFIG_URL.includes("?") ? CSV_CONFIG_URL + cacheBuster : CSV_CONFIG_URL + "?t=" + Date.now();
+          requests.push(fetch(cfgUrl).then(r => r.text()).catch(() => ""));
+        }
+
+        const [prodCsv, cfgCsv] = await Promise.all(requests);
+
+        if (cfgCsv) {
+          const configs = parseCSV(cfgCsv);
+          configs.forEach(row => {
+            const key = normalizeText(row.Parametro);
+            if (key === "whatsapp" && row.Valor) {
+              state.whatsapp = row.Valor.replace(/\D/g, "");
+            } else if (key === "titulo_catalogo" && row.Valor) {
+              document.getElementById("siteTitle").textContent = row.Valor;
+              document.title = row.Valor;
+            } else if (key === "subtitulo_catalogo" && row.Valor) {
+              document.getElementById("siteSubtitle").textContent = row.Valor;
+            }
+          });
+        }
+
+        const rawProducts = parseCSV(prodCsv);
+        state.products = rawProducts
+          .filter(p => normalizeText(p.Ativo || "sim") === "sim")
+          .map(p => {
+            const sizes = (p.Numeracoes || "")
+              .split(",")
+              .map(s => s.trim())
+              .filter(s => ALL_SIZES.includes(s));
+
+            return {
+              code: (p.Codigo || "").trim(),
+              model: (p.Modelo || "Modelo sem nome").trim(),
+              gender: (p.Genero || "Unissex").trim(),
+              sizes,
+              image: formatDriveImageUrl(p.Link_Foto_Drive),
+              featured: normalizeText(p.Destaque) === "sim"
+            };
+          })
+          // Destaques aparecem primeiro
+          .sort((a, b) => Number(b.featured) - Number(a.featured));
+
+        renderSizeGrid();
+        renderCatalog();
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = `<div class="empty-state">Não foi possível carregar os dados da planilha. Verifique se ela foi publicada na web como CSV.</div>`;
+      }
+    }
+
+    function renderSizeGrid() {
+      const container = document.getElementById("sizeGrid");
+      const availableSet = new Set();
+
+      state.products.forEach(p => {
+        if (state.selectedGender === "TODOS" || normalizeText(p.gender) === normalizeText(state.selectedGender)) {
+          p.sizes.forEach(s => availableSet.add(s));
+        }
+      });
+
+      container.innerHTML = ALL_SIZES.map(size => {
+        const hasStock = availableSet.has(size);
+        const isActive = state.selectedSize === size;
+        return `
+          <button
+            class="size-pill ${isActive ? 'active' : ''} ${!hasStock ? 'unavailable' : ''}"
+            data-size="${size}"
+            title="${hasStock ? 'Filtrar numeração ' + size : 'Sem modelos disponíveis no ' + size}"
+          >${size}</button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".size-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sz = btn.dataset.size;
+          state.selectedSize = state.selectedSize === sz ? null : sz;
+          renderSizeGrid();
+          renderCatalog();
+        });
+      });
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const query = normalizeText(state.searchQuery);
+
+      const filtered = state.products.filter(p => {
+        const matchGender = state.selectedGender === "TODOS" || normalizeText(p.gender) === normalizeText(state.selectedGender);
+        const matchSize = !state.selectedSize || p.sizes.includes(state.selectedSize);
+        const matchSearch = !query || normalizeText(p.code).includes(query) || normalizeText(p.model).includes(query);
+        return matchGender && matchSize && matchSearch;
+      });
+
+      // Atualiza barra de status e botão limpar
+      const hasAnyFilter = state.selectedGender !== "TODOS" || state.selectedSize !== null || query !== "";
+      document.getElementById("clearFiltersBtn").classList.toggle("visible", hasAnyFilter);
+      document.getElementById("resultsCount").textContent = `${filtered.length} ${filtered.length === 1 ? 'modelo encontrado' : 'modelos encontrados'}`;
+
+      const filterParts = [];
+      if (state.selectedGender !== "TODOS") filterParts.push(state.selectedGender);
+      if (state.selectedSize) filterParts.push(`Nº ${state.selectedSize}`);
+      if (query) filterParts.push(`Busca: "${state.searchQuery}"`);
+      document.getElementById("activeFilterLabel").textContent = filterParts.length ? filterParts.join(" • ") : "Exibindo todos os modelos";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Nenhum modelo encontrado para os filtros selecionados.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((product, index) => `
+        <article class="sneaker-card" data-index="${index}">
+          ${product.featured ? '<span class="card-badge">Destaque</span>' : ''}
+          <div class="card-image-wrap">
+            <img src="${product.image}" alt="${product.model}" loading="lazy" onerror="this.src='https://placehold.co/600x750/F4F2ED/6B7280?text=Foto+Indisponivel'" />
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-meta-top">
+                <span class="card-code">CÓD. ${product.code}</span>
+                <span class="card-gender">${product.gender}</span>
+              </div>
+              <h2 class="card-title">${product.model}</h2>
+            </div>
+            <div class="card-sizes">
+              ${product.sizes.map(sz => `<span class="mini-size ${state.selectedSize === sz ? 'highlighted' : ''}">${sz}</span>`).join("")}
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".sneaker-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const item = filtered[Number(card.dataset.index)];
+          openProductModal(item);
+        });
+      });
+    }
+
+    function openProductModal(product) {
+      state.activeProduct = product;
+      state.chosenModalSize = state.selectedSize && product.sizes.includes(state.selectedSize)
+        ? state.selectedSize
+        : (product.sizes[0] || null);
+
+      document.getElementById("modalImg").src = product.image;
+      document.getElementById("modalCode").textContent = `CÓDIGO: ${product.code}`;
+      document.getElementById("modalTitle").textContent = product.model;
+      document.getElementById("modalGender").textContent = `Categoria: ${product.gender}`;
+
+      renderModalSizes();
+      updateWhatsappLink();
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function renderModalSizes() {
+      const container = document.getElementById("modalSizes");
+      const sizes = state.activeProduct.sizes;
+
+      container.innerHTML = sizes.map(sz => `
+        <button class="select-size-btn ${state.chosenModalSize === sz ? 'chosen' : ''}" data-size="${sz}">${sz}</button>
+      `).join("");
+
+      container.querySelectorAll(".select-size-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.chosenModalSize = btn.dataset.size;
+          renderModalSizes();
+          updateWhatsappLink();
+        });
+      });
+    }
+
+    function updateWhatsappLink() {
+      const p = state.activeProduct;
+      const sizeText = state.chosenModalSize ? ` na numeração *${state.chosenModalSize}*` : "";
+      const message = `Olá! Vi o catálogo online e tenho interesse no modelo *${p.model}* (Código: *${p.code}*)${sizeText}. Ainda está disponível?`;
+      const url = `https://wa.me/${state.whatsapp}?text=${encodeURIComponent(message)}`;
+      document.getElementById("modalWhatsappBtn").href = url;
+    }
+
+    // Eventos de filtro
+    document.getElementById("genderTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".gender-btn");
+      if (!btn) return;
+      document.querySelectorAll(".gender-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.selectedGender = btn.dataset.gender;
+      renderSizeGrid();
+      renderCatalog();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      state.selectedGender = "TODOS";
+      state.selectedSize = null;
+      state.searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll(".gender-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.gender === "TODOS");
+      });
+      renderSizeGrid();
+      renderCatalog();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.remove("open");
+    });
+
+    document.getElementById("detailModal").addEventListener("click", e => {
+      if (e.target.id === "detailModal") {
+        document.getElementById("detailModal").classList.remove("open");
+      }
+    });
+
+    loadCatalogData();
+  </script>
+</body>
+</html>
