@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catálogo Editorial de Tênis</title>
+  <title>Tonn Shoes — Catálogo Editorial</title>
+  <link rel="icon" type="image/jpeg" href="logo-tonn-shoes.jpg" />
+  <link rel="apple-touch-icon" href="logo-tonn-shoes.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -15,8 +17,13 @@
       --muted: #6B7280;
       --border: #E5E2DC;
       --accent-gold: #9A7B4F;
+      --forest-green: #1B3B2B;
+      --forest-green-hover: #142C20;
       --whatsapp: #16A34A;
       --whatsapp-hover: #15803D;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,41 +31,65 @@
     body {
       background-color: var(--bg-paper);
       color: var(--ink);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font-sans);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
+    button, input, select, a {
+      font-family: var(--font-sans);
+    }
+
     header.masthead {
       border-bottom: 1px solid var(--border);
-      padding: 2.5rem 1.5rem 2rem;
+      padding: 2.25rem 1.5rem 2rem;
       text-align: center;
       background: linear-gradient(to bottom, #FFFFFF, var(--bg-paper));
     }
 
+    .brand-logo-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 0.9rem;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--forest-green);
+      box-shadow: 0 6px 18px rgba(27, 59, 43, 0.14);
+      background: var(--forest-green);
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .issue-meta {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.72rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--accent-gold);
-      margin-bottom: 0.65rem;
+      color: var(--forest-green);
+      font-weight: 500;
+      margin-bottom: 0.55rem;
     }
 
     h1.magazine-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: var(--font-serif);
       font-size: clamp(2.4rem, 5vw, 4rem);
       font-weight: 600;
       letter-spacing: -0.02em;
       line-height: 1.05;
+      color: var(--ink);
     }
 
     p.magazine-subtitle {
       margin-top: 0.6rem;
       color: var(--muted);
       font-size: 0.95rem;
-      font-weight: 300;
-      letter-spacing: 0.03em;
+      font-weight: 400;
+      letter-spacing: 0.02em;
     }
 
     .controls-wrapper {
@@ -84,16 +115,16 @@
       border: 1px solid var(--border);
       color: var(--ink);
       padding: 0.5rem 1rem;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .gender-btn:hover { border-color: var(--ink); }
-    .gender-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .gender-btn:hover { border-color: var(--forest-green); }
+    .gender-btn.active { background: var(--forest-green); color: #FFFFFF; border-color: var(--forest-green); }
 
     .search-box { position: relative; min-width: 240px; flex: 1; max-width: 320px; }
 
@@ -102,13 +133,13 @@
       padding: 0.55rem 0.9rem;
       border: 1px solid var(--border);
       background: #FFFFFF;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.82rem;
       color: var(--ink);
       outline: none;
     }
 
-    .search-box input:focus { border-color: var(--ink); }
+    .search-box input:focus { border-color: var(--forest-green); }
 
     .size-section { padding: 1.15rem 0; border-bottom: 1px solid var(--border); }
 
@@ -131,6 +162,7 @@
       background: none;
       border: none;
       font-size: 0.78rem;
+      font-weight: 500;
       color: var(--accent-gold);
       text-decoration: underline;
       cursor: pointer;
@@ -149,15 +181,15 @@
       height: 36px;
       border: 1px solid var(--border);
       background: #FFFFFF;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.8rem;
       color: var(--ink);
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    .size-pill:hover { border-color: var(--ink); transform: translateY(-1px); }
-    .size-pill.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); font-weight: 600; }
+    .size-pill:hover { border-color: var(--forest-green); transform: translateY(-1px); }
+    .size-pill.active { background: var(--forest-green); color: #FFFFFF; border-color: var(--forest-green); font-weight: 600; }
     .size-pill.unavailable { opacity: 0.35; background: #F3F2EE; }
 
     .status-bar {
@@ -190,16 +222,16 @@
       position: relative;
     }
 
-    .sneaker-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.06); }
+    .sneaker-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(27, 59, 43, 0.08); }
 
     .card-badge {
       position: absolute;
       top: 0.85rem;
       left: 0.85rem;
       z-index: 2;
-      background: var(--ink);
+      background: var(--forest-green);
       color: #FFFFFF;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.65rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -212,11 +244,11 @@
 
     .card-body { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
     .card-meta-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; }
-    .card-code { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--accent-gold); font-weight: 500; }
+    .card-code { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent-gold); font-weight: 500; }
     .card-gender { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
 
     .card-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: var(--font-serif);
       font-size: 1.5rem;
       font-weight: 600;
       line-height: 1.18;
@@ -226,14 +258,14 @@
     .card-sizes { display: flex; flex-wrap: wrap; gap: 0.3rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
 
     .mini-size {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.72rem;
       padding: 0.18rem 0.42rem;
       border: 1px solid var(--border);
       background: var(--bg-paper);
     }
 
-    .mini-size.highlighted { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .mini-size.highlighted { background: var(--forest-green); color: #FFFFFF; border-color: var(--forest-green); }
 
     .modal-backdrop {
       position: fixed;
@@ -281,7 +313,7 @@
     .modal-content { padding: 2.25rem 2rem; display: flex; flex-direction: column; justify-content: space-between; }
 
     .modal-kicker {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.78rem;
       color: var(--accent-gold);
       letter-spacing: 0.12em;
@@ -290,7 +322,7 @@
     }
 
     .modal-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: var(--font-serif);
       font-size: 2.2rem;
       font-weight: 600;
       line-height: 1.1;
@@ -314,14 +346,14 @@
       height: 40px;
       border: 1px solid var(--border);
       background: #FFFFFF;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.85rem;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    .select-size-btn:hover { border-color: var(--ink); }
-    .select-size-btn.chosen { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .select-size-btn:hover { border-color: var(--forest-green); }
+    .select-size-btn.chosen { background: var(--forest-green); color: #FFFFFF; border-color: var(--forest-green); }
 
     .whatsapp-cta {
       display: flex;
@@ -345,7 +377,7 @@
       text-align: center;
       padding: 4rem 1rem;
       color: var(--muted);
-      font-family: 'Cormorant Garamond', serif;
+      font-family: var(--font-serif);
       font-size: 1.5rem;
     }
 
@@ -361,7 +393,10 @@
 <body>
 
   <header class="masthead">
-    <div class="issue-meta">LOOKBOOK DIGITAL • GRADE 24 AO 47</div>
+    <div class="brand-logo-wrap">
+      <img id="brandLogo" src="logo-tonn-shoes.jpg" alt="Logo Tonn Shoes" onerror="this.parentElement.style.display='none'" />
+    </div>
+    <div class="issue-meta">TONN SHOES • GRADE 24 AO 47</div>
     <h1 class="magazine-title" id="siteTitle">EDIÇÃO DE VITRINE</h1>
     <p class="magazine-subtitle" id="siteSubtitle">Curadoria Exclusiva • Disponibilidade em Tempo Real</p>
   </header>
@@ -423,7 +458,7 @@
   </div>
 
   <footer>
-    Catálogo atualizado automaticamente via Google Sheets &amp; Google Drive
+    Tonn Shoes • Catálogo atualizado automaticamente via Google Sheets &amp; Google Drive
   </footer>
 
   <script>
@@ -529,7 +564,7 @@
               state.whatsapp = row.Valor.replace(/\D/g, "");
             } else if (key === "titulo_catalogo" && row.Valor) {
               document.getElementById("siteTitle").textContent = row.Valor;
-              document.title = row.Valor;
+              document.title = `Tonn Shoes — ${row.Valor}`;
             } else if (key === "subtitulo_catalogo" && row.Valor) {
               document.getElementById("siteSubtitle").textContent = row.Valor;
             }
@@ -688,7 +723,7 @@
     function updateWhatsappLink() {
       const p = state.activeProduct;
       const sizeText = state.chosenModalSize ? ` na numeração *${state.chosenModalSize}*` : "";
-      const message = `Olá! Vi o catálogo online e tenho interesse no modelo *${p.model}* (Código: *${p.code}*)${sizeText}. Ainda está disponível?`;
+      const message = `Olá! Vi o catálogo da *Tonn Shoes* e tenho interesse no modelo *${p.model}* (Código: *${p.code}*)${sizeText}. Ainda está disponível?`;
       const url = `https://wa.me/${state.whatsapp}?text=${encodeURIComponent(message)}`;
       document.getElementById("modalWhatsappBtn").href = url;
     }
