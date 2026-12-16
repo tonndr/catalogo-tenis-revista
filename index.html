@@ -470,12 +470,13 @@
   <script>
     const CSV_PRODUTOS_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkAJdbD_QBgchU1V-WsPFRQV2YMOL2MC3vCgk3XgUuX9H8b03bFxPFXLgEjrhp3MPTabDAy65GBDf/pub?gid=0&single=true&output=csv";
     const CSV_CONFIG_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkAJdbD_QBgchU1V-WsPFRQV2YMOL2MC3vCgk3XgUuX9H8b03bFxPFXLgEjrhp3MPTabDAy65GBDf/pub?gid=294658947&single=true&output=csv";
+    const DEFAULT_WHATSAPP = "5585981167426";
 
     const ALL_SIZES = Array.from({ length: 47 - 24 + 1 }, (_, i) => String(24 + i));
 
     const state = {
       products: [],
-      whatsapp: "5585999999999",
+      whatsapp: DEFAULT_WHATSAPP,
       selectedGender: "TODOS",
       selectedSize: null,
       searchQuery: "",
@@ -567,7 +568,8 @@
           configs.forEach(row => {
             const key = normalizeText(row.Parametro);
             if (key === "whatsapp" && row.Valor) {
-              state.whatsapp = row.Valor.replace(/\D/g, "");
+              const digits = row.Valor.replace(/\D/g, "");
+              if (digits) state.whatsapp = digits;
             } else if (key === "titulo_catalogo" && row.Valor) {
               const titleText = normalizeText(row.Valor) === "edicao de vitrine" ? "EDIÇÃO EXCLUSIVA" : row.Valor;
               document.getElementById("siteTitle").textContent = titleText;
@@ -583,197 +585,4 @@
         state.products = rawProducts
           .filter(p => normalizeText(p.Ativo || "sim") === "sim")
           .map(p => {
-            const sizes = (p.Numeracoes || "")
-              .split(",")
-              .map(s => s.trim())
-              .filter(s => ALL_SIZES.includes(s));
-
-            return {
-              code: (p.Codigo || "").trim(),
-              model: (p.Modelo || "Modelo sem nome").trim(),
-              gender: (p.Genero || "Unissex").trim(),
-              sizes,
-              image: formatDriveImageUrl(p.Link_Foto_Drive),
-              featured: normalizeText(p.Destaque) === "sim"
-            };
-          })
-          .sort((a, b) => Number(b.featured) - Number(a.featured));
-
-        renderSizeGrid();
-        renderCatalog();
-      } catch (err) {
-        console.error(err);
-        grid.innerHTML = `<div class="empty-state">Não foi possível carregar os dados da planilha. Verifique se ela foi publicada na web como CSV.</div>`;
-        document.getElementById("resultsCount").textContent = "Erro ao carregar planilha";
-      }
-    }
-
-    function renderSizeGrid() {
-      const container = document.getElementById("sizeGrid");
-      const availableSet = new Set();
-
-      state.products.forEach(p => {
-        if (state.selectedGender === "TODOS" || normalizeText(p.gender) === normalizeText(state.selectedGender)) {
-          p.sizes.forEach(s => availableSet.add(s));
-        }
-      });
-
-      container.innerHTML = ALL_SIZES.map(size => {
-        const hasStock = availableSet.has(size);
-        const isActive = state.selectedSize === size;
-        return `
-          <button
-            class="size-pill ${isActive ? 'active' : ''} ${!hasStock ? 'unavailable' : ''}"
-            data-size="${size}"
-            title="${hasStock ? 'Filtrar numeração ' + size : 'Sem modelos disponíveis no ' + size}"
-          >${size}</button>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".size-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const sz = btn.dataset.size;
-          state.selectedSize = state.selectedSize === sz ? null : sz;
-          renderSizeGrid();
-          renderCatalog();
-        });
-      });
-    }
-
-    function renderCatalog() {
-      const grid = document.getElementById("catalogGrid");
-      const query = normalizeText(state.searchQuery);
-
-      const filtered = state.products.filter(p => {
-        const matchGender = state.selectedGender === "TODOS" || normalizeText(p.gender) === normalizeText(state.selectedGender);
-        const matchSize = !state.selectedSize || p.sizes.includes(state.selectedSize);
-        const matchSearch = !query || normalizeText(p.code).includes(query) || normalizeText(p.model).includes(query);
-        return matchGender && matchSize && matchSearch;
-      });
-
-      const hasAnyFilter = state.selectedGender !== "TODOS" || state.selectedSize !== null || query !== "";
-      document.getElementById("clearFiltersBtn").classList.toggle("visible", hasAnyFilter);
-      document.getElementById("resultsCount").textContent = `${filtered.length} ${filtered.length === 1 ? 'modelo encontrado' : 'modelos encontrados'}`;
-
-      const filterParts = [];
-      if (state.selectedGender !== "TODOS") filterParts.push(state.selectedGender);
-      if (state.selectedSize) filterParts.push(`Nº ${state.selectedSize}`);
-      if (query) filterParts.push(`Busca: "${state.searchQuery}"`);
-      document.getElementById("activeFilterLabel").textContent = filterParts.length ? filterParts.join(" • ") : "Exibindo todos os modelos";
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">Nenhum modelo encontrado para os filtros selecionados.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map((product, index) => `
-        <article class="sneaker-card" data-index="${index}">
-          ${product.featured ? '<span class="card-badge">Destaque</span>' : ''}
-          <div class="card-image-wrap">
-            <img src="${product.image}" alt="${product.model}" loading="lazy" onerror="this.src='https://placehold.co/600x750/F4F2ED/6B7280?text=Foto+Indisponivel'" />
-          </div>
-          <div class="card-body">
-            <div>
-              <div class="card-meta-top">
-                <span class="card-code">CÓD. ${product.code}</span>
-                <span class="card-gender">${product.gender}</span>
-              </div>
-              <h2 class="card-title">${product.model}</h2>
-            </div>
-            <div class="card-sizes">
-              ${product.sizes.map(sz => `<span class="mini-size ${state.selectedSize === sz ? 'highlighted' : ''}">${sz}</span>`).join("")}
-            </div>
-          </div>
-        </article>
-      `).join("");
-
-      grid.querySelectorAll(".sneaker-card").forEach(card => {
-        card.addEventListener("click", () => {
-          const item = filtered[Number(card.dataset.index)];
-          openProductModal(item);
-        });
-      });
-    }
-
-    function openProductModal(product) {
-      state.activeProduct = product;
-      state.chosenModalSize = state.selectedSize && product.sizes.includes(state.selectedSize)
-        ? state.selectedSize
-        : (product.sizes[0] || null);
-
-      document.getElementById("modalImg").src = product.image;
-      document.getElementById("modalCode").textContent = `CÓDIGO: ${product.code}`;
-      document.getElementById("modalTitle").textContent = product.model;
-      document.getElementById("modalGender").textContent = `Categoria: ${product.gender}`;
-
-      renderModalSizes();
-      updateWhatsappLink();
-      document.getElementById("detailModal").classList.add("open");
-    }
-
-    function renderModalSizes() {
-      const container = document.getElementById("modalSizes");
-      const sizes = state.activeProduct.sizes;
-
-      container.innerHTML = sizes.map(sz => `
-        <button class="select-size-btn ${state.chosenModalSize === sz ? 'chosen' : ''}" data-size="${sz}">${sz}</button>
-      `).join("");
-
-      container.querySelectorAll(".select-size-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.chosenModalSize = btn.dataset.size;
-          renderModalSizes();
-          updateWhatsappLink();
-        });
-      });
-    }
-
-    function updateWhatsappLink() {
-      const p = state.activeProduct;
-      const sizeText = state.chosenModalSize ? ` na numeração *${state.chosenModalSize}*` : "";
-      const message = `Olá! Vi o catálogo da *Tonn Shoes* e tenho interesse no modelo *${p.model}* (Código: *${p.code}*)${sizeText}. Ainda está disponível?`;
-      const url = `https://wa.me/${state.whatsapp}?text=${encodeURIComponent(message)}`;
-      document.getElementById("modalWhatsappBtn").href = url;
-    }
-
-    document.getElementById("genderTabs").addEventListener("click", e => {
-      const btn = e.target.closest(".gender-btn");
-      if (!btn) return;
-      document.querySelectorAll(".gender-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.selectedGender = btn.dataset.gender;
-      renderSizeGrid();
-      renderCatalog();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", e => {
-      state.searchQuery = e.target.value;
-      renderCatalog();
-    });
-
-    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
-      state.selectedGender = "TODOS";
-      state.selectedSize = null;
-      state.searchQuery = "";
-      document.getElementById("searchInput").value = "";
-      document.querySelectorAll(".gender-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.gender === "TODOS");
-      });
-      renderSizeGrid();
-      renderCatalog();
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      document.getElementById("detailModal").classList.remove("open");
-    });
-
-    document.getElementById("detailModal").addEventListener("click", e => {
-      if (e.target.id === "detailModal") {
-        document.getElementById("detailModal").classList.remove("open");
-      }
-    });
-
-    loadCatalogData();
-  </script>
-</body>
-</html>
+            const sizes = (p.
