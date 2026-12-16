@@ -365,4 +365,415 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 1
+      width: 100%;
+      padding: 0.95rem 1.25rem;
+      background: var(--whatsapp);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      transition: background 0.2s ease;
+    }
+
+    .whatsapp-cta:hover { background: var(--whatsapp-hover); }
+
+    .loading-state, .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--muted);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.75rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="brand-logo-wrap">
+      <img id="brandLogo" src="/logo-tonn-shoes.jpeg?v=4" alt="Logo Tonn Shoes" onerror="this.parentElement.style.display='none'" />
+    </div>
+    <div class="brand-name-header" id="brandNameHeader">TONN SHOES</div>
+    <h1 class="magazine-title" id="siteTitle">EDIÇÃO EXCLUSIVA</h1>
+    <p class="magazine-subtitle" id="siteSubtitle">Curadoria Exclusiva • Verificar disponibilidade</p>
+  </header>
+
+  <section class="controls-wrapper">
+    <div class="filter-top-row">
+      <div class="gender-tabs" id="genderTabs">
+        <button class="gender-btn active" data-gender="TODOS">Todos</button>
+        <button class="gender-btn" data-gender="Masculino">Masculino</button>
+        <button class="gender-btn" data-gender="Feminino">Feminino</button>
+        <button class="gender-btn" data-gender="Unissex">Unissex</button>
+        <button class="gender-btn" data-gender="Infantil">Infantil</button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar código ou modelo..." />
+      </div>
+    </div>
+
+    <div class="size-section">
+      <div class="size-header">
+        <span class="size-label">Filtrar por Numeração (24 ao 47)</span>
+        <button class="clear-filters" id="clearFiltersBtn">Limpar filtros</button>
+      </div>
+      <div class="size-grid" id="sizeGrid"></div>
+    </div>
+  </section>
+
+  <div class="status-bar">
+    <span id="resultsCount">Carregando catálogo...</span>
+    <span id="activeFilterLabel">Exibindo todos os modelos</span>
+  </div>
+
+  <main class="catalog-grid" id="catalogGrid">
+    <div class="loading-state">Carregando coleção da planilha...</div>
+  </main>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-sheet">
+      <button class="modal-close" id="closeModalBtn" aria-label="Fechar">&times;</button>
+      <div class="modal-img-box">
+        <img id="modalImg" src="" alt="" />
+      </div>
+      <div class="modal-content">
+        <div>
+          <div class="modal-kicker" id="modalCode">CÓD: ---</div>
+          <h2 class="modal-title" id="modalTitle">Nome do Modelo</h2>
+          <span class="modal-gender-tag" id="modalGender">Unissex</span>
+
+          <div class="modal-size-title">Selecione a numeração desejada:</div>
+          <div class="modal-sizes-grid" id="modalSizes"></div>
+        </div>
+
+        <a id="modalWhatsappBtn" class="whatsapp-cta" href="#" target="_blank" rel="noopener noreferrer">
+          Consultar Disponibilidade no WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Tonn Shoes • Catálogo atualizado automaticamente via Google Sheets &amp; Google Drive
+  </footer>
+
+  <script>
+    const CSV_PRODUTOS_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkAJdbD_QBgchU1V-WsPFRQV2YMOL2MC3vCgk3XgUuX9H8b03bFxPFXLgEjrhp3MPTabDAy65GBDf/pub?gid=0&single=true&output=csv";
+    const CSV_CONFIG_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPkAJdbD_QBgchU1V-WsPFRQV2YMOL2MC3vCgk3XgUuX9H8b03bFxPFXLgEjrhp3MPTabDAy65GBDf/pub?gid=294658947&single=true&output=csv";
+
+    const ALL_SIZES = Array.from({ length: 47 - 24 + 1 }, (_, i) => String(24 + i));
+
+    const state = {
+      products: [],
+      whatsapp: "5585999999999",
+      selectedGender: "TODOS",
+      selectedSize: null,
+      searchQuery: "",
+      activeProduct: null,
+      chosenModalSize: null
+    };
+
+    function formatDriveImageUrl(url) {
+      if (!url) return "https://placehold.co/600x750/F4F2ED/6B7280?text=Sem+Foto";
+      const clean = url.trim();
+      const fileIdMatch = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (fileIdMatch && fileIdMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${fileIdMatch[1]}&sz=w1000`;
+      }
+      return clean;
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = "";
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (char === '"' && insideQuotes && nextChar === '"') {
+          currentVal += '"';
+          i++;
+        } else if (char === '"') {
+          insideQuotes = !insideQuotes;
+        } else if (char === ',' && !insideQuotes) {
+          currentRow.push(currentVal.trim());
+          currentVal = "";
+        } else if ((char === '\n' || (char === '\r' && nextChar === '\n')) && !insideQuotes) {
+          if (char === '\r') i++;
+          currentRow.push(currentVal.trim());
+          if (currentRow.some(cell => cell !== "")) rows.push(currentRow);
+          currentRow = [];
+          currentVal = "";
+        } else {
+          currentVal += char;
+        }
+      }
+      if (currentVal.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        if (currentRow.some(cell => cell !== "")) rows.push(currentRow);
+      }
+
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.replace(/^\uFEFF/, "").trim());
+      return rows.slice(1).map(row => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = row[idx] !== undefined ? row[idx] : "";
+        });
+        return obj;
+      });
+    }
+
+    function normalizeText(str) {
+      return (str || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    async function loadCatalogData() {
+      const grid = document.getElementById("catalogGrid");
+
+      try {
+        const timestamp = Date.now();
+        const prodUrl = `${CSV_PRODUTOS_URL}&_t=${timestamp}`;
+        const cfgUrl = `${CSV_CONFIG_URL}&_t=${timestamp}`;
+
+        const [prodCsv, cfgCsv] = await Promise.all([
+          fetch(prodUrl).then(r => {
+            if (!r.ok) throw new Error(`Erro HTTP Produtos: ${r.status}`);
+            return r.text();
+          }),
+          fetch(cfgUrl).then(r => (r.ok ? r.text() : "")).catch(() => "")
+        ]);
+
+        if (cfgCsv) {
+          const configs = parseCSV(cfgCsv);
+          configs.forEach(row => {
+            const key = normalizeText(row.Parametro);
+            if (key === "whatsapp" && row.Valor) {
+              state.whatsapp = row.Valor.replace(/\D/g, "");
+            } else if (key === "titulo_catalogo" && row.Valor) {
+              const titleText = normalizeText(row.Valor) === "edicao de vitrine" ? "EDIÇÃO EXCLUSIVA" : row.Valor;
+              document.getElementById("siteTitle").textContent = titleText;
+              document.title = `TONN SHOES — ${titleText}`;
+            } else if (key === "subtitulo_catalogo" && row.Valor) {
+              const subText = row.Valor.replace(/disponibilidade em tempo real/i, "Verificar disponibilidade");
+              document.getElementById("siteSubtitle").textContent = subText;
+            }
+          });
+        }
+
+        const rawProducts = parseCSV(prodCsv);
+        state.products = rawProducts
+          .filter(p => normalizeText(p.Ativo || "sim") === "sim")
+          .map(p => {
+            const sizes = (p.Numeracoes || "")
+              .split(",")
+              .map(s => s.trim())
+              .filter(s => ALL_SIZES.includes(s));
+
+            return {
+              code: (p.Codigo || "").trim(),
+              model: (p.Modelo || "Modelo sem nome").trim(),
+              gender: (p.Genero || "Unissex").trim(),
+              sizes,
+              image: formatDriveImageUrl(p.Link_Foto_Drive),
+              featured: normalizeText(p.Destaque) === "sim"
+            };
+          })
+          .sort((a, b) => Number(b.featured) - Number(a.featured));
+
+        renderSizeGrid();
+        renderCatalog();
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = `<div class="empty-state">Não foi possível carregar os dados da planilha. Verifique se ela foi publicada na web como CSV.</div>`;
+        document.getElementById("resultsCount").textContent = "Erro ao carregar planilha";
+      }
+    }
+
+    function renderSizeGrid() {
+      const container = document.getElementById("sizeGrid");
+      const availableSet = new Set();
+
+      state.products.forEach(p => {
+        if (state.selectedGender === "TODOS" || normalizeText(p.gender) === normalizeText(state.selectedGender)) {
+          p.sizes.forEach(s => availableSet.add(s));
+        }
+      });
+
+      container.innerHTML = ALL_SIZES.map(size => {
+        const hasStock = availableSet.has(size);
+        const isActive = state.selectedSize === size;
+        return `
+          <button
+            class="size-pill ${isActive ? 'active' : ''} ${!hasStock ? 'unavailable' : ''}"
+            data-size="${size}"
+            title="${hasStock ? 'Filtrar numeração ' + size : 'Sem modelos disponíveis no ' + size}"
+          >${size}</button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".size-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sz = btn.dataset.size;
+          state.selectedSize = state.selectedSize === sz ? null : sz;
+          renderSizeGrid();
+          renderCatalog();
+        });
+      });
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const query = normalizeText(state.searchQuery);
+
+      const filtered = state.products.filter(p => {
+        const matchGender = state.selectedGender === "TODOS" || normalizeText(p.gender) === normalizeText(state.selectedGender);
+        const matchSize = !state.selectedSize || p.sizes.includes(state.selectedSize);
+        const matchSearch = !query || normalizeText(p.code).includes(query) || normalizeText(p.model).includes(query);
+        return matchGender && matchSize && matchSearch;
+      });
+
+      const hasAnyFilter = state.selectedGender !== "TODOS" || state.selectedSize !== null || query !== "";
+      document.getElementById("clearFiltersBtn").classList.toggle("visible", hasAnyFilter);
+      document.getElementById("resultsCount").textContent = `${filtered.length} ${filtered.length === 1 ? 'modelo encontrado' : 'modelos encontrados'}`;
+
+      const filterParts = [];
+      if (state.selectedGender !== "TODOS") filterParts.push(state.selectedGender);
+      if (state.selectedSize) filterParts.push(`Nº ${state.selectedSize}`);
+      if (query) filterParts.push(`Busca: "${state.searchQuery}"`);
+      document.getElementById("activeFilterLabel").textContent = filterParts.length ? filterParts.join(" • ") : "Exibindo todos os modelos";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Nenhum modelo encontrado para os filtros selecionados.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((product, index) => `
+        <article class="sneaker-card" data-index="${index}">
+          ${product.featured ? '<span class="card-badge">Destaque</span>' : ''}
+          <div class="card-image-wrap">
+            <img src="${product.image}" alt="${product.model}" loading="lazy" onerror="this.src='https://placehold.co/600x750/F4F2ED/6B7280?text=Foto+Indisponivel'" />
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-meta-top">
+                <span class="card-code">CÓD. ${product.code}</span>
+                <span class="card-gender">${product.gender}</span>
+              </div>
+              <h2 class="card-title">${product.model}</h2>
+            </div>
+            <div class="card-sizes">
+              ${product.sizes.map(sz => `<span class="mini-size ${state.selectedSize === sz ? 'highlighted' : ''}">${sz}</span>`).join("")}
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".sneaker-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const item = filtered[Number(card.dataset.index)];
+          openProductModal(item);
+        });
+      });
+    }
+
+    function openProductModal(product) {
+      state.activeProduct = product;
+      state.chosenModalSize = state.selectedSize && product.sizes.includes(state.selectedSize)
+        ? state.selectedSize
+        : (product.sizes[0] || null);
+
+      document.getElementById("modalImg").src = product.image;
+      document.getElementById("modalCode").textContent = `CÓDIGO: ${product.code}`;
+      document.getElementById("modalTitle").textContent = product.model;
+      document.getElementById("modalGender").textContent = `Categoria: ${product.gender}`;
+
+      renderModalSizes();
+      updateWhatsappLink();
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function renderModalSizes() {
+      const container = document.getElementById("modalSizes");
+      const sizes = state.activeProduct.sizes;
+
+      container.innerHTML = sizes.map(sz => `
+        <button class="select-size-btn ${state.chosenModalSize === sz ? 'chosen' : ''}" data-size="${sz}">${sz}</button>
+      `).join("");
+
+      container.querySelectorAll(".select-size-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.chosenModalSize = btn.dataset.size;
+          renderModalSizes();
+          updateWhatsappLink();
+        });
+      });
+    }
+
+    function updateWhatsappLink() {
+      const p = state.activeProduct;
+      const sizeText = state.chosenModalSize ? ` na numeração *${state.chosenModalSize}*` : "";
+      const message = `Olá! Vi o catálogo da *Tonn Shoes* e tenho interesse no modelo *${p.model}* (Código: *${p.code}*)${sizeText}. Ainda está disponível?`;
+      const url = `https://wa.me/${state.whatsapp}?text=${encodeURIComponent(message)}`;
+      document.getElementById("modalWhatsappBtn").href = url;
+    }
+
+    document.getElementById("genderTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".gender-btn");
+      if (!btn) return;
+      document.querySelectorAll(".gender-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.selectedGender = btn.dataset.gender;
+      renderSizeGrid();
+      renderCatalog();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      state.selectedGender = "TODOS";
+      state.selectedSize = null;
+      state.searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll(".gender-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.gender === "TODOS");
+      });
+      renderSizeGrid();
+      renderCatalog();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.remove("open");
+    });
+
+    document.getElementById("detailModal").addEventListener("click", e => {
+      if (e.target.id === "detailModal") {
+        document.getElementById("detailModal").classList.remove("open");
+      }
+    });
+
+    loadCatalogData();
+  </script>
+</body>
+</html>
