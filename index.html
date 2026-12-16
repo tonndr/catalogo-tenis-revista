@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tonn Shoes — Catálogo Editorial</title>
-  <link rel="icon" type="image/jpeg" href="logo-tonn-shoes.jpg" />
-  <link rel="apple-touch-icon" href="logo-tonn-shoes.jpg" />
+  <title>TONN SHOES — Edição Exclusiva</title>
+  <link rel="icon" type="image/jpeg" href="/logo-tonn-shoes.jpeg?v=4" />
+  <link rel="shortcut icon" type="image/jpeg" href="/logo-tonn-shoes.jpeg?v=4" />
+  <link rel="apple-touch-icon" href="/logo-tonn-shoes.jpeg?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -65,31 +66,36 @@
       display: block;
     }
 
-    .issue-meta {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
+    .brand-name-header {
+      font-family: var(--font-sans);
+      font-size: clamp(1.75rem, 3.8vw, 2.6rem);
+      font-weight: 600;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--forest-green);
-      font-weight: 500;
-      margin-bottom: 0.55rem;
+      text-align: center;
+      margin: 0 auto 0.5rem;
     }
 
     h1.magazine-title {
       font-family: var(--font-serif);
-      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
       font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.05;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.15;
       color: var(--ink);
+      text-align: center;
+      margin: 0 auto;
     }
 
     p.magazine-subtitle {
-      margin-top: 0.6rem;
+      margin-top: 0.55rem;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 400;
       letter-spacing: 0.02em;
+      text-align: center;
     }
 
     .controls-wrapper {
@@ -394,11 +400,11 @@
 
   <header class="masthead">
     <div class="brand-logo-wrap">
-      <img id="brandLogo" src="logo-tonn-shoes.jpg" alt="Logo Tonn Shoes" onerror="this.parentElement.style.display='none'" />
+      <img id="brandLogo" src="/logo-tonn-shoes.jpeg?v=4" alt="Logo Tonn Shoes" onerror="this.parentElement.style.display='none'" />
     </div>
-    <div class="issue-meta">TONN SHOES • GRADE 24 AO 47</div>
-    <h1 class="magazine-title" id="siteTitle">EDIÇÃO DE VITRINE</h1>
-    <p class="magazine-subtitle" id="siteSubtitle">Curadoria Exclusiva • Disponibilidade em Tempo Real</p>
+    <div class="brand-name-header" id="brandNameHeader">TONN SHOES</div>
+    <h1 class="magazine-title" id="siteTitle">EDIÇÃO EXCLUSIVA</h1>
+    <p class="magazine-subtitle" id="siteSubtitle">Curadoria Exclusiva • Verificar disponibilidade</p>
   </header>
 
   <section class="controls-wrapper">
@@ -563,10 +569,12 @@
             if (key === "whatsapp" && row.Valor) {
               state.whatsapp = row.Valor.replace(/\D/g, "");
             } else if (key === "titulo_catalogo" && row.Valor) {
-              document.getElementById("siteTitle").textContent = row.Valor;
-              document.title = `Tonn Shoes — ${row.Valor}`;
+              const titleText = normalizeText(row.Valor) === "edicao de vitrine" ? "EDIÇÃO EXCLUSIVA" : row.Valor;
+              document.getElementById("siteTitle").textContent = titleText;
+              document.title = `TONN SHOES — ${titleText}`;
             } else if (key === "subtitulo_catalogo" && row.Valor) {
-              document.getElementById("siteSubtitle").textContent = row.Valor;
+              const subText = row.Valor.replace(/disponibilidade em tempo real/i, "Verificar disponibilidade");
+              document.getElementById("siteSubtitle").textContent = subText;
             }
           });
         }
